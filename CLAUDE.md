@@ -1,20 +1,18 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Status
 
-This is the marketing/download website for **Keymail**, a native macOS mail client, served at keymailapp.com (domain on Cloudflare) via Cloudflare Pages. Repo: https://github.com/dcdunk/keymail-site.
+Marketing/download website for **Keymail**, a native macOS mail client, served at keymailapp.com (domain on Cloudflare) via Cloudflare Pages. Repo: https://github.com/dcdunk/keymail-site.
 
 ## Stack and commands
 
-Plain static HTML/CSS, no build step. Everything lives in `public/`: `index.html` (home), `releases/index.html` (/releases), `privacy/index.html` (/privacy), `terms/index.html` (/terms: terms of service; free app, no governing-law clause yet, bump its date when edited), `roadmap/index.html` (/roadmap: planned features, no dates; keep it to things the app doesn't do yet), shared `style.css`, plus `icon.png` and `favicon.png` resized from the app repo's `icon/AppIcon.png`. Nav and footer markup is repeated in each page, so edit every page when you change them.
+Plain static HTML/CSS in `public/`, no build step. Nav and footer markup is repeated in each page, so edit every page when you change them. `/terms` is for a free app with no governing-law clause yet; bump its date when edited. `/roadmap` lists planned features with no dates; keep it to things the app doesn't do yet. `icon.png` and `favicon.png` are resized from the app repo's `icon/AppIcon.png`.
 
-Security and caching headers live in `public/_headers` (Cloudflare Pages format). The CSP allows scripts only from this site, so never add inline `<script>` blocks or `onclick=` attributes: put JS in a file. If you add a new external origin (fonts, images, an API), add it to the CSP or it will be blocked. Test headers locally with `npx wrangler pages dev public` (the Python server ignores `_headers`).
+Security and caching headers live in `public/_headers` (Cloudflare Pages format). The CSP allows scripts only from this site, so don't add inline `<script>` blocks or `onclick=` attributes: put JS in a file. If you add a new external origin (fonts, images, an API), add it to the CSP or it will be blocked. Test headers locally with `npx wrangler pages dev public` (the Python server ignores `_headers`).
 
 Pages use `icon-192.png` (resized from `icon.png`); `icon.png` stays as the 512px `og:image`.
 
-JavaScript: `copy-email.js` (home page: copies the address when a mailto button is clicked) and `releases/releases.js`. The releases script fetches `api.github.com/repos/dcdunk/keymail-app/releases` in the browser and renders GitHub's sanitized `body_html`. Release notes are written in the GitHub release (`release.sh` uses `--generate-notes`; edit them on GitHub), not in this repo.
+`/releases` renders the app repo's GitHub releases in the browser. Release notes are written in the GitHub release (`release.sh` uses `--generate-notes`; edit them on GitHub), not in this repo.
 
 - Local preview: `python3 -m http.server 8788 -d public` (also defined in `.claude/launch.json` as `site`)
 - Deploy: `npx wrangler pages deploy --branch main` (reads `wrangler.toml`, which points Pages at `public/`). It's a classic Pages project named `keymail-site`, created with `--force` because newer Wrangler versions route Pages commands to Workers. Don't pass `--force` again. Deploys are manual: pushing to GitHub does not deploy.
@@ -22,7 +20,7 @@ JavaScript: `copy-email.js` (home page: copies the address when a mailto button 
 - Hosting: https://keymail-site.pages.dev, with custom domains keymailapp.com and www.keymailapp.com (proxied CNAMEs to `keymail-site.pages.dev` in the Cloudflare zone).
 - Check after edits: no horizontal scroll at 375px width, and every shortcut shown on the page exists in the app.
 
-Design: dark, Linear/attnos-inspired. Colors are CSS variables on `:root`, taken from the app icon (navy `#252b63`, periwinkle `#6677e0`, keycap lavender `#b8c0e0`). Keycaps are `<kbd>` elements. Inter + JetBrains Mono from Google Fonts.
+Design: dark, Linear/attnos-inspired, colors taken from the app icon (CSS variables on `:root`).
 
 Only show keyboard shortcuts that exist in `Store+Keyboard.swift` (e.g. j/k move, Tab/Shift+Tab splits, Enter/o open, Esc, e done, h remind me, l label, r/a/f, c, s star, # delete, Shift+U unsubscribe, /, Cmd+K). Reach other actions through "Cmd+K + command name" instead of making up keys.
 
